@@ -1,0 +1,122 @@
+const express = require('express');
+const pool = require('../config/db');
+const { verifyToken, allowRoles } = require('../middleware/auth');
+
+const router = express.Router();
+
+// Customer books a slot (double booking is prevented here)
+router.post('/', verifyToken, allowRoles('customer'), async (req, res) => {
+  const { slot_id } = req.body;
+  if (!slot_id) {
+    return res.status(400).json({ message: 'slot_id is required' });
+  }
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    // FOR UPDATE locks this slot row, so two customers cannot book it at the same time
+    const [rows] = await conn.query(
+      `SELECT s.*, t.status AS turf_status
+       FROM slots s JOIN turfs t ON s.turf_id = t.id
+       WHERE s.id = ? FOR UPDATE`,
+      [slot_id]
+    );
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'Slot not found' });
+    }
+    const slot = rows[0];
+    if (slot.turf_status !== 'approved') {
+      await conn.rollback();
+      return res.status(400).json({ message: 'This turf is not available' });
+    }
+    if (slot.status !== 'available') {
+      await conn.rollback();
+      return res.status(409).json({ message: 'Sorry, this slot is already booked' });
+    }
+
+    const [result] = await conn.query(
+      'INSERT INTO bookings (user_id, turf_id, slot_id, amount) VALUES (?, ?, ?, ?)',
+      [req.user.id, slot.turf_id, slot.id, slot.price]
+    );
+    await conn.query("UPDATE slots SET status = 'booked' WHERE id = ?", [slot.id]);
+
+    await conn.commit();
+    res.status(201).json({ message: 'Booking confirmed', bookingId: result.insertId });
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  } finally {
+    conn.release();
+  }
+});
+
+// Customer's booking history
+router.get('/mine', verifyToken, allowRoles('customer'), async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT b.id, b.amount, b.status, b.created_at, t.name AS turf_name,
+              s.slot_date, s.start_time, s.end_time
+       FROM bookings b
+       JOIN turfs t ON b.turf_id = t.id
+       JOIN slots s ON b.slot_id = s.id
+       WHERE b.user_id = ? ORDER BY b.created_at DESC`,
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Owner sees bookings of their turfs
+router.get('/owner', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT b.id, b.amount, b.status, b.created_at, t.name AS turf_name,
+              u.name AS customer_name, u.phone AS customer_phone,
+              s.slot_date, s.start_time, s.end_time
+       FROM bookings b
+       JOIN turfs t ON b.turf_id = t.id
+       JOIN users u ON b.user_id = u.id
+       JOIN slots s ON b.slot_id = s.id
+       WHERE t.owner_id = ? ORDER BY s.slot_date DESC, s.start_time`,
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Customer cancels a booking; the slot becomes available again
+router.put('/:id/cancel', verifyToken, allowRoles('customer'), async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.query(
+      "SELECT * FROM bookings WHERE id = ? AND user_id = ? AND status = 'confirmed' FOR UPDATE",
+      [req.params.id, req.user.id]
+    );
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+    await conn.query("UPDATE bookings SET status = 'cancelled' WHERE id = ?", [rows[0].id]);
+    await conn.query("UPDATE slots SET status = 'available' WHERE id = ?", [rows[0].slot_id]);
+    await conn.commit();
+    res.json({ message: 'Booking cancelled' });
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  } finally {
+    conn.release();
+  }
+});
+
+module.exports = router;
