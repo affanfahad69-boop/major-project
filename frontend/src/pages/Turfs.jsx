@@ -52,6 +52,7 @@ export default function Turfs() {
                             {t.image && <img src={fileUrl(t.image)} alt={t.name} className="w-full h-40 object-cover rounded-xl mb-3" />}
               <span className="text-xs bg-[#f7b731] text-black font-semibold px-3 py-1 rounded-full">{t.sport}</span>
               <h2 className="text-xl font-bold mt-3">{t.name}</h2>
+              {t.review_count > 0 && <p className="text-[#f7b731] text-sm">&#9733; {t.rating} <span className="text-gray-400">({t.review_count})</span></p>}
               <p className="text-gray-400 text-sm mb-4">{t.city}</p>
               <div className="flex items-center justify-between">
                 <span className="text-[#f7b731] font-semibold">₹{t.price_per_hour} / hr</span>

@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { api, fileUrl } from '../api';
 import { useAuth } from '../context/AuthContext';
+import Reviews from '../components/Reviews';
 
 const methods = [
   ['upi', 'UPI'],
@@ -137,6 +138,7 @@ export default function TurfDetails() {
               );
             })}
           </div>
+        <Reviews turfId={id} />
         </div>
 
         <aside className="bg-[#15171b] border border-[#2a2d33] rounded-2xl p-6 h-fit">

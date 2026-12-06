@@ -12,6 +12,7 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/slots', require('./routes/slotRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/complaints', require('./routes/complaintRoutes'));
+app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
 app.use('/api/turf-images', require('./routes/imageRoutes'));
 app.get('/', (req, res) => {
