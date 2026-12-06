@@ -50,7 +50,21 @@ export default function TurfDetails() {
     setSelected(null);
     loadSlots();
   }, [id, date]);
-
+  // Refresh the slot list every 5 seconds so booked slots update live
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        const rows = await api(`/slots?turf_id=${id}&date=${date}`);
+        setSlots(rows);
+        setSelected((cur) =>
+          cur && rows.find((s) => s.id === cur.id && s.status === 'available') ? cur : null
+        );
+      } catch (err) {
+        // ignore temporary network errors
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [id, date]);
   async function handleBook() {
     setMessage('');
     setError('');
