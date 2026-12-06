@@ -61,5 +61,81 @@ router.get('/', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+// Owner: all slots (any status) of own turf for one date
+router.get('/owner', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const { turf_id, date } = req.query;
+    const [rows] = await pool.query(
+      `SELECT s.* FROM slots s JOIN turfs t ON s.turf_id = t.id
+       WHERE s.turf_id = ? AND s.slot_date = ? AND t.owner_id = ?
+       ORDER BY s.start_time`,
+      [turf_id, date, req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
+// Owner: block or unblock a slot (booked slots cannot be changed)
+router.put('/:id/block', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const block = req.body.blocked === true;
+    const [result] = await pool.query(
+      `UPDATE slots s JOIN turfs t ON s.turf_id = t.id
+       SET s.status = ?
+       WHERE s.id = ? AND t.owner_id = ? AND s.status = ?`,
+      [block ? 'blocked' : 'available', req.params.id, req.user.id, block ? 'available' : 'blocked']
+    );
+    if (result.affectedRows === 0) {
+      return res.status(400).json({ message: 'This slot cannot be changed' });
+    }
+    res.json({ message: block ? 'Slot blocked' : 'Slot unblocked' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Owner: change the price of a free slot
+router.put('/:id/price', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const price = Number(req.body.price);
+    if (!(price > 0)) {
+      return res.status(400).json({ message: 'Enter a valid price' });
+    }
+    const [result] = await pool.query(
+      `UPDATE slots s JOIN turfs t ON s.turf_id = t.id
+       SET s.price = ?
+       WHERE s.id = ? AND t.owner_id = ? AND s.status = 'available'`,
+      [price, req.params.id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(400).json({ message: 'Only free slots can be changed' });
+    }
+    res.json({ message: 'Price updated' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Owner: delete a slot that is not booked
+router.delete('/:id', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const [result] = await pool.query(
+      `DELETE s FROM slots s JOIN turfs t ON s.turf_id = t.id
+       WHERE s.id = ? AND t.owner_id = ? AND s.status IN ('available','blocked')`,
+      [req.params.id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(400).json({ message: 'Booked slots cannot be deleted' });
+    }
+    res.json({ message: 'Slot deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 module.exports = router;

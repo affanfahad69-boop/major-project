@@ -21,6 +21,7 @@ export default function Navbar() {
         {user?.role === 'admin' && <Link to="/dashboard">Admin Panel</Link>}
         {user?.role === 'admin' && <Link to="/admin/complaints">Complaints</Link>}
         {user?.role === 'owner' && <Link to="/dashboard">My Dashboard</Link>}
+        {user?.role === 'owner' && <Link to="/owner/manage">Manage Slots</Link>}
       </nav>
       <div className="flex items-center gap-3 text-sm">
         {user ? (

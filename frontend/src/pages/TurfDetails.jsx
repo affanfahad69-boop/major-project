@@ -95,7 +95,7 @@ export default function TurfDetails() {
                   }`}
                 >
                   {s.start_time.slice(0, 5)} - {s.end_time.slice(0, 5)}
-                  <div className="text-xs">{isBooked ? 'Booked' : 'Available'}</div>
+                  <div className="text-xs">{s.status === 'booked' ? 'Booked' : isBooked ? 'Unavailable' : 'Available'}</div>
                 </button>
               );
             })}
