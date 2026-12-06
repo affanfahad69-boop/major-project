@@ -4,11 +4,16 @@ const { verifyToken, allowRoles } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Customer books a slot (double booking is prevented here)
+const METHODS = ['upi', 'card', 'cash'];
+
+// Customer books a slot and pays (double booking is prevented here)
 router.post('/', verifyToken, allowRoles('customer'), async (req, res) => {
-  const { slot_id } = req.body;
+  const { slot_id, payment_method } = req.body;
   if (!slot_id) {
     return res.status(400).json({ message: 'slot_id is required' });
+  }
+  if (!METHODS.includes(payment_method)) {
+    return res.status(400).json({ message: 'Please choose a payment method' });
   }
 
   const conn = await pool.getConnection();
@@ -42,8 +47,20 @@ router.post('/', verifyToken, allowRoles('customer'), async (req, res) => {
     );
     await conn.query("UPDATE slots SET status = 'booked' WHERE id = ?", [slot.id]);
 
+    // Demo payment: UPI and card are marked paid, cash stays pending until the venue
+    const paid = payment_method !== 'cash';
+    const transactionId = 'TXN' + Date.now() + Math.floor(Math.random() * 1000);
+    await conn.query(
+      'INSERT INTO payments (booking_id, amount, method, status, transaction_id) VALUES (?, ?, ?, ?, ?)',
+      [result.insertId, slot.price, payment_method, paid ? 'paid' : 'pending', transactionId]
+    );
+
     await conn.commit();
-    res.status(201).json({ message: 'Booking confirmed', bookingId: result.insertId });
+    res.status(201).json({
+      message: paid ? 'Payment successful. Booking confirmed!' : 'Booking confirmed. Pay at the venue.',
+      bookingId: result.insertId,
+      transactionId,
+    });
   } catch (err) {
     await conn.rollback();
     console.error(err);
@@ -58,10 +75,12 @@ router.get('/mine', verifyToken, allowRoles('customer'), async (req, res) => {
   try {
     const [rows] = await pool.query(
       `SELECT b.id, b.amount, b.status, b.created_at, t.name AS turf_name,
-              s.slot_date, s.start_time, s.end_time
+              s.slot_date, s.start_time, s.end_time,
+              p.method AS payment_method, p.status AS payment_status, p.transaction_id
        FROM bookings b
        JOIN turfs t ON b.turf_id = t.id
        JOIN slots s ON b.slot_id = s.id
+       LEFT JOIN payments p ON p.booking_id = b.id
        WHERE b.user_id = ? ORDER BY b.created_at DESC`,
       [req.user.id]
     );
@@ -78,11 +97,13 @@ router.get('/owner', verifyToken, allowRoles('owner'), async (req, res) => {
     const [rows] = await pool.query(
       `SELECT b.id, b.amount, b.status, b.created_at, t.name AS turf_name,
               u.name AS customer_name, u.phone AS customer_phone,
-              s.slot_date, s.start_time, s.end_time
+              s.slot_date, s.start_time, s.end_time,
+              p.method AS payment_method, p.status AS payment_status
        FROM bookings b
        JOIN turfs t ON b.turf_id = t.id
        JOIN users u ON b.user_id = u.id
        JOIN slots s ON b.slot_id = s.id
+       LEFT JOIN payments p ON p.booking_id = b.id
        WHERE t.owner_id = ? ORDER BY s.slot_date DESC, s.start_time`,
       [req.user.id]
     );
@@ -93,7 +114,7 @@ router.get('/owner', verifyToken, allowRoles('owner'), async (req, res) => {
   }
 });
 
-// Customer cancels a booking; the slot becomes available again
+// Customer cancels a booking; the slot becomes available and a paid amount is refunded
 router.put('/:id/cancel', verifyToken, allowRoles('customer'), async (req, res) => {
   const conn = await pool.getConnection();
   try {
@@ -108,8 +129,9 @@ router.put('/:id/cancel', verifyToken, allowRoles('customer'), async (req, res) 
     }
     await conn.query("UPDATE bookings SET status = 'cancelled' WHERE id = ?", [rows[0].id]);
     await conn.query("UPDATE slots SET status = 'available' WHERE id = ?", [rows[0].slot_id]);
+    await conn.query("UPDATE payments SET status = 'refunded' WHERE booking_id = ? AND status = 'paid'", [rows[0].id]);
     await conn.commit();
-    res.json({ message: 'Booking cancelled' });
+    res.json({ message: 'Booking cancelled. Any paid amount is marked as refunded.' });
   } catch (err) {
     await conn.rollback();
     console.error(err);

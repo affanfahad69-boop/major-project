@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import { api } from '../api';
+import { api, fileUrl } from '../api';
 
 export default function Turfs() {
   const [turfs, setTurfs] = useState([]);
@@ -49,7 +49,7 @@ export default function Turfs() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {turfs.map((t) => (
             <div key={t.id} className="bg-[#15171b] border border-[#2a2d33] rounded-2xl p-5">
-                            {t.image && <img src={`http://localhost:5000${t.image}`} alt={t.name} className="w-full h-40 object-cover rounded-xl mb-3" />}
+                            {t.image && <img src={fileUrl(t.image)} alt={t.name} className="w-full h-40 object-cover rounded-xl mb-3" />}
               <span className="text-xs bg-[#f7b731] text-black font-semibold px-3 py-1 rounded-full">{t.sport}</span>
               <h2 className="text-xl font-bold mt-3">{t.name}</h2>
               <p className="text-gray-400 text-sm mb-4">{t.city}</p>

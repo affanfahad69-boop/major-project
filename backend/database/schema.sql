@@ -70,3 +70,13 @@ CREATE TABLE IF NOT EXISTS complaints (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (turf_id) REFERENCES turfs(id) ON DELETE SET NULL
 );
+CREATE TABLE IF NOT EXISTS payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  method ENUM('upi','card','cash') NOT NULL,
+  status ENUM('paid','pending','refunded') NOT NULL DEFAULT 'pending',
+  transaction_id VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+);

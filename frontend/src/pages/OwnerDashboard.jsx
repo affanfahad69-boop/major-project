@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
-import { api } from '../api';
+import { api, API_URL } from '../api';
 
 const input = 'p-3 rounded-lg bg-[#1d2025] text-white outline-none focus:ring-2 focus:ring-[#f7b731]';
 const emptyTurf = { name: '', sport: 'Football', city: '', address: '', description: '', facilities: '', price_per_hour: '' };
@@ -66,7 +66,7 @@ export default function OwnerDashboard() {
     const form = new FormData();
     form.append('image', file);
     try {
-      const res = await fetch(`http://localhost:5000/api/turf-images/${turfId}`, {
+      const res = await fetch(`${API_URL}/turf-images/${turfId}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         body: form,
@@ -192,7 +192,7 @@ export default function OwnerDashboard() {
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="text-[#f7b731] font-semibold">₹{b.amount}</span>
-                  <span className={b.status === 'confirmed' ? 'text-green-400' : 'text-gray-500'}>{b.status}</span>
+                  {b.payment_method && <span className="text-gray-400 text-sm">{b.payment_method.toUpperCase()} · {b.payment_status}</span>}
                 </div>
               </div>
             ))}

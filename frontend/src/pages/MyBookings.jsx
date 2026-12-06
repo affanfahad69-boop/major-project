@@ -46,7 +46,7 @@ export default function MyBookings() {
               </div>
               <div className="flex items-center gap-4">
                 <span className="text-[#f7b731] font-semibold">₹{b.amount}</span>
-                <span className={b.status === 'confirmed' ? 'text-green-400' : 'text-gray-500'}>{b.status}</span>
+                {b.payment_method && <span className="text-gray-400 text-sm">{b.payment_method.toUpperCase()} · {b.payment_status}</span>}
                 {b.status === 'confirmed' && (
                   <button onClick={() => cancel(b.id)} className="px-3 py-1 rounded-lg border border-red-400 text-red-300 text-sm">Cancel</button>
                 )}
