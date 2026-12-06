@@ -82,5 +82,22 @@ router.put('/users/:id/status', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
+// All bookings on the platform
+router.get('/bookings', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT b.id, b.amount, b.status, b.created_at, t.name AS turf_name,
+              u.name AS customer_name, s.slot_date, s.start_time, s.end_time
+       FROM bookings b
+       JOIN turfs t ON b.turf_id = t.id
+       JOIN users u ON b.user_id = u.id
+       JOIN slots s ON b.slot_id = s.id
+       ORDER BY b.created_at DESC`
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 module.exports = router;

@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard.jsx';
 import Turfs from './pages/Turfs.jsx';
 import TurfDetails from './pages/TurfDetails.jsx';
 import MyBookings from './pages/MyBookings.jsx';
+import Complaints from './pages/Complaints.jsx';
+import AdminComplaints from './pages/AdminComplaints.jsx';
 
 export default function AppRoutes() {
   return (
@@ -17,6 +19,8 @@ export default function AppRoutes() {
       <Route path="/turfs" element={<Turfs />} />
       <Route path="/turfs/:id" element={<TurfDetails />} />
       <Route path="/my-bookings" element={<MyBookings />} />
+      <Route path="/complaints" element={<Complaints />} />
+      <Route path="/admin/complaints" element={<AdminComplaints />} />
     </Routes>
   );
 }
