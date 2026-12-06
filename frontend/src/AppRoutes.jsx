@@ -11,6 +11,8 @@ import AdminComplaints from './pages/AdminComplaints.jsx';
 import OwnerManage from './pages/OwnerManage.jsx';
 import Contact from './pages/Contact.jsx'
 import About from './pages/About.jsx';
+import AdminPayments from './pages/AdminPayments.jsx';
+import OwnerEarnings from './pages/OwnerEarnings.jsx';
 export default function AppRoutes() {
   return (
     <Routes>
@@ -23,6 +25,8 @@ export default function AppRoutes() {
       <Route path="/my-bookings" element={<MyBookings />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/about" element={<About />} />
+            <Route path="/admin/payments" element={<AdminPayments />} />
+      <Route path="/owner/earnings" element={<OwnerEarnings />} />
       <Route path="/owner/manage" element={<OwnerManage />} />
       <Route path="/complaints" element={<Complaints />} />
       <Route path="/admin/complaints" element={<AdminComplaints />} />

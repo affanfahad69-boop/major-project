@@ -100,4 +100,29 @@ router.get('/bookings', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+// All payments with totals
+router.get('/payments', async (req, res) => {
+  try {
+    const [payments] = await pool.query(
+      `SELECT p.id, p.amount, p.method, p.status, p.transaction_id, p.created_at,
+              u.name AS customer_name, t.name AS turf_name
+       FROM payments p
+       JOIN bookings b ON p.booking_id = b.id
+       JOIN users u ON b.user_id = u.id
+       JOIN turfs t ON b.turf_id = t.id
+       ORDER BY p.created_at DESC`
+    );
+    const [[totals]] = await pool.query(
+      `SELECT
+         COALESCE(SUM(CASE WHEN status = 'paid' THEN amount END), 0) AS paid,
+         COALESCE(SUM(CASE WHEN status = 'pending' THEN amount END), 0) AS pending,
+         COALESCE(SUM(CASE WHEN status = 'refunded' THEN amount END), 0) AS refunded
+       FROM payments`
+    );
+    res.json({ payments, totals });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 module.exports = router;

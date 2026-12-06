@@ -32,9 +32,9 @@ export default function Navbar() {
         {(!user || user.role === 'customer') && <NavLink to="/my-bookings" className={linkClass}>My Bookings</NavLink>}
         {user?.role === 'customer' && <NavLink to="/complaints" className={linkClass}>Complaints</NavLink>}
         {user?.role === 'owner' && <NavLink to="/dashboard" className={linkClass}>My Dashboard</NavLink>}
-        {user?.role === 'owner' && <NavLink to="/owner/manage" className={linkClass}>Manage Slots</NavLink>}
+                {user?.role === 'owner' && <NavLink to="/owner/earnings" className={linkClass}>Earnings</NavLink>}
         {user?.role === 'admin' && <NavLink to="/dashboard" className={linkClass}>Admin Panel</NavLink>}
-        {user?.role === 'admin' && <NavLink to="/admin/complaints" className={linkClass}>Complaints</NavLink>}
+                {user?.role === 'admin' && <NavLink to="/admin/payments" className={linkClass}>Payments</NavLink>}
         <NavLink to="/about" className={linkClass}>About</NavLink>
         <NavLink to="/contact" className={linkClass}>Contact</NavLink>
       </nav>

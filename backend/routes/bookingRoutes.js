@@ -140,5 +140,26 @@ router.put('/:id/cancel', verifyToken, allowRoles('customer'), async (req, res) 
     conn.release();
   }
 });
-
+// Owner earnings per turf
+router.get('/owner/earnings', verifyToken, allowRoles('owner'), async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT t.id, t.name,
+              COUNT(CASE WHEN b.status = 'confirmed' THEN b.id END) AS bookings,
+              COALESCE(SUM(CASE WHEN p.status = 'paid' THEN p.amount END), 0) AS paid,
+              COALESCE(SUM(CASE WHEN p.status = 'pending' THEN p.amount END), 0) AS pending,
+              COALESCE(SUM(CASE WHEN p.status = 'refunded' THEN p.amount END), 0) AS refunded
+       FROM turfs t
+       LEFT JOIN bookings b ON b.turf_id = t.id
+       LEFT JOIN payments p ON p.booking_id = b.id
+       WHERE t.owner_id = ?
+       GROUP BY t.id, t.name`,
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 module.exports = router;
