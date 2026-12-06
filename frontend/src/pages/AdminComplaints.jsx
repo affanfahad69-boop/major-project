@@ -31,15 +31,15 @@ export default function AdminComplaints() {
   if (!user || user.role !== 'admin') return <Navigate to="/login" />;
 
   return (
-    <div className="min-h-screen bg-[#080b08] text-white">
+    <div className="min-h-screen bg-[#0b0c0f] text-white">
       <Navbar />
-      <div className="max-w-3xl mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Customer <span className="text-[#a6ff00]">Complaints</span></h1>
+      <div className="max-w-[1100px] mx-auto p-6">
+        <h1 className="text-3xl font-bold mb-6">Customer <span className="text-[#f7b731]">Complaints</span></h1>
         {error && <p className="text-red-300 mb-4">{error}</p>}
         {list.length === 0 && <p className="text-gray-400">No complaints.</p>}
         <div className="space-y-3">
           {list.map((c) => (
-            <div key={c.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4">
+            <div key={c.id} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4">
               <div className="flex justify-between items-center gap-3">
                 <span className="font-bold">{c.subject}</span>
                 <span className={c.status === 'resolved' ? 'text-green-400' : 'text-yellow-300'}>{c.status}</span>
@@ -48,7 +48,7 @@ export default function AdminComplaints() {
               {c.turf_name && <div className="text-gray-400 text-sm">Turf: {c.turf_name}</div>}
               <p className="text-gray-300 text-sm mt-2">{c.message}</p>
               {c.status === 'open' && (
-                <button onClick={() => resolve(c.id)} className="mt-3 px-4 py-2 rounded-lg bg-[#a6ff00] text-black text-sm font-semibold">Mark resolved</button>
+                <button onClick={() => resolve(c.id)} className="mt-3 px-4 py-2 rounded-lg bg-[#f7b731] text-black text-sm font-semibold">Mark resolved</button>
               )}
             </div>
           ))}

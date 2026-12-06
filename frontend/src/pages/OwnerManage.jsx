@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 
-const input = 'p-3 rounded-lg bg-[#142014] text-white outline-none focus:ring-2 focus:ring-[#a6ff00]';
+const input = 'p-3 rounded-lg bg-[#1d2025] text-white outline-none focus:ring-2 focus:ring-[#f7b731]';
 
 export default function OwnerManage() {
   const { user } = useAuth();
@@ -62,10 +62,10 @@ export default function OwnerManage() {
   const statusColor = { available: 'text-green-400', booked: 'text-yellow-300', blocked: 'text-red-300' };
 
   return (
-    <div className="min-h-screen bg-[#080b08] text-white">
+    <div className="min-h-screen bg-[#0b0c0f] text-white">
       <Navbar />
-      <div className="max-w-4xl mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Manage <span className="text-[#a6ff00]">Slots & Pricing</span></h1>
+      <div className="max-w-[1300px] mx-auto p-6">
+        <h1 className="text-3xl font-bold mb-6">Manage <span className="text-[#f7b731]">Slots & Pricing</span></h1>
 
         {msg && <p className="bg-green-900/40 text-green-300 rounded-lg p-3 mb-4 text-sm">{msg}</p>}
         {error && <p className="bg-red-900/40 text-red-300 rounded-lg p-3 mb-4 text-sm">{error}</p>}
@@ -79,10 +79,10 @@ export default function OwnerManage() {
         </div>
 
         {turf && (
-          <div className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
-            <span>Current turf price: <span className="text-[#a6ff00] font-semibold">₹{turf.price_per_hour}/hr</span></span>
+          <div className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4 mb-6 flex flex-wrap items-center gap-3">
+            <span>Current turf price: <span className="text-[#f7b731] font-semibold">₹{turf.price_per_hour}/hr</span></span>
             <input className={`${input} w-32`} type="number" placeholder="New price" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
-            <button onClick={updateTurfPrice} disabled={!newPrice} className="px-4 py-2 rounded-lg bg-[#a6ff00] text-black font-semibold disabled:opacity-40">Update</button>
+            <button onClick={updateTurfPrice} disabled={!newPrice} className="px-4 py-2 rounded-lg bg-[#f7b731] text-black font-semibold disabled:opacity-40">Update</button>
           </div>
         )}
 
@@ -90,7 +90,7 @@ export default function OwnerManage() {
 
         <div className="space-y-3">
           {slots.map((s) => (
-            <div key={s.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div key={s.id} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-bold">{s.start_time.slice(0, 5)} - {s.end_time.slice(0, 5)}</div>
                 <div className={`text-sm ${statusColor[s.status]}`}>{s.status}</div>
@@ -107,7 +107,7 @@ export default function OwnerManage() {
                       />
                       <button
                         onClick={() => run(() => api(`/slots/${s.id}/price`, { method: 'PUT', body: { price: prices[s.id] } }), 'Price updated')}
-                        className="px-3 py-2 rounded-lg border border-[#a6ff00] text-[#a6ff00] text-sm"
+                        className="px-3 py-2 rounded-lg border border-[#f7b731] text-[#f7b731] text-sm"
                       >Save price</button>
                     </>
                   )}

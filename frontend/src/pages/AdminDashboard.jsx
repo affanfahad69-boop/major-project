@@ -43,24 +43,24 @@ export default function AdminDashboard() {
   const tabBtn = (name, label) => (
     <button
       onClick={() => setTab(name)}
-      className={`px-5 py-2 rounded-lg font-semibold ${tab === name ? 'bg-[#a6ff00] text-black' : 'bg-[#0f150f] border border-[#1d2a1d]'}`}
+      className={`px-5 py-2 rounded-lg font-semibold ${tab === name ? 'bg-[#f7b731] text-black' : 'bg-[#15171b] border border-[#2a2d33]'}`}
     >
       {label}
     </button>
   );
-  const row = 'bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3';
+  const row = 'bg-[#15171b] border border-[#2a2d33] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3';
 
   return (
-    <div className="min-h-screen bg-[#080b08] text-white">
+    <div className="min-h-screen bg-[#0b0c0f] text-white">
       <Navbar />
-      <div className="max-w-5xl mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Admin <span className="text-[#a6ff00]">Panel</span></h1>
+      <div className="max-w-[1600px] mx-auto p-6">
+        <h1 className="text-3xl font-bold mb-6">Admin <span className="text-[#f7b731]">Panel</span></h1>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[['Pending turfs', pending], ['Total turfs', turfs.length], ['Users', users.length], ['Bookings', bookings.length]].map(([label, value]) => (
-            <div key={label} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4">
+            <div key={label} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4">
               <div className="text-gray-400 text-sm">{label}</div>
-              <div className="text-3xl font-bold text-[#a6ff00]">{value}</div>
+              <div className="text-3xl font-bold text-[#f7b731]">{value}</div>
             </div>
           ))}
         </div>
@@ -86,7 +86,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center gap-3">
                   <span className={t.status === 'approved' ? 'text-green-400' : t.status === 'pending' ? 'text-yellow-300' : 'text-red-300'}>{t.status}</span>
                   {t.status !== 'approved' && (
-                    <button onClick={() => setTurfStatus(t.id, 'approved')} className="px-3 py-1 rounded-lg bg-[#a6ff00] text-black text-sm font-semibold">Approve</button>
+                    <button onClick={() => setTurfStatus(t.id, 'approved')} className="px-3 py-1 rounded-lg bg-[#f7b731] text-black text-sm font-semibold">Approve</button>
                   )}
                   {t.status !== 'rejected' && (
                     <button onClick={() => setTurfStatus(t.id, 'rejected')} className="px-3 py-1 rounded-lg border border-red-400 text-red-300 text-sm">Reject</button>
@@ -106,12 +106,12 @@ export default function AdminDashboard() {
                   <div className="text-gray-400 text-sm">{u.email} · {u.phone || 'no phone'}</div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[#a6ff00] text-sm">{u.role}</span>
+                  <span className="text-[#f7b731] text-sm">{u.role}</span>
                   <span className={u.status === 'active' ? 'text-green-400' : 'text-red-300'}>{u.status}</span>
                   {u.role !== 'admin' && (
                     u.status === 'active'
                       ? <button onClick={() => setUserStatus(u.id, 'blocked')} className="px-3 py-1 rounded-lg border border-red-400 text-red-300 text-sm">Block</button>
-                      : <button onClick={() => setUserStatus(u.id, 'active')} className="px-3 py-1 rounded-lg bg-[#a6ff00] text-black text-sm font-semibold">Unblock</button>
+                      : <button onClick={() => setUserStatus(u.id, 'active')} className="px-3 py-1 rounded-lg bg-[#f7b731] text-black text-sm font-semibold">Unblock</button>
                   )}
                 </div>
               </div>
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
                   <div className="text-gray-400 text-sm">Customer: {b.customer_name}</div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[#a6ff00] font-semibold">₹{b.amount}</span>
+                  <span className="text-[#f7b731] font-semibold">₹{b.amount}</span>
                   <span className={b.status === 'confirmed' ? 'text-green-400' : 'text-gray-500'}>{b.status}</span>
                 </div>
               </div>

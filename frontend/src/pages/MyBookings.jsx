@@ -31,21 +31,21 @@ export default function MyBookings() {
   if (!user) return <Navigate to="/login" />;
 
   return (
-    <div className="min-h-screen bg-[#080b08] text-white">
+    <div className="min-h-screen bg-[#0b0c0f] text-white">
       <Navbar />
-      <div className="max-w-3xl mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">My <span className="text-[#a6ff00]">Bookings</span></h1>
+      <div className="max-w-[1100px] mx-auto p-6">
+        <h1 className="text-3xl font-bold mb-6">My <span className="text-[#f7b731]">Bookings</span></h1>
         {error && <p className="text-red-300 mb-4">{error}</p>}
         {bookings.length === 0 && <p className="text-gray-400">No bookings yet.</p>}
         <div className="space-y-3">
           {bookings.map((b) => (
-            <div key={b.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div key={b.id} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-bold">{b.turf_name}</div>
                 <div className="text-gray-400 text-sm">{b.slot_date} · {b.start_time.slice(0, 5)} - {b.end_time.slice(0, 5)}</div>
               </div>
               <div className="flex items-center gap-4">
-                <span className="text-[#a6ff00] font-semibold">₹{b.amount}</span>
+                <span className="text-[#f7b731] font-semibold">₹{b.amount}</span>
                 <span className={b.status === 'confirmed' ? 'text-green-400' : 'text-gray-500'}>{b.status}</span>
                 {b.status === 'confirmed' && (
                   <button onClick={() => cancel(b.id)} className="px-3 py-1 rounded-lg border border-red-400 text-red-300 text-sm">Cancel</button>

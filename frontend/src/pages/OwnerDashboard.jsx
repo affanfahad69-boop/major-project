@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import { api } from '../api';
 
-const input = 'p-3 rounded-lg bg-[#142014] text-white outline-none focus:ring-2 focus:ring-[#a6ff00]';
+const input = 'p-3 rounded-lg bg-[#1d2025] text-white outline-none focus:ring-2 focus:ring-[#f7b731]';
 const emptyTurf = { name: '', sport: 'Football', city: '', address: '', description: '', facilities: '', price_per_hour: '' };
 
 export default function OwnerDashboard() {
@@ -83,23 +83,23 @@ export default function OwnerDashboard() {
   const tabBtn = (name, label) => (
     <button
       onClick={() => { setTab(name); setMsg(''); setError(''); }}
-      className={`px-5 py-2 rounded-lg font-semibold ${tab === name ? 'bg-[#a6ff00] text-black' : 'bg-[#0f150f] border border-[#1d2a1d]'}`}
+      className={`px-5 py-2 rounded-lg font-semibold ${tab === name ? 'bg-[#f7b731] text-black' : 'bg-[#15171b] border border-[#2a2d33]'}`}
     >
       {label}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#080b08] text-white">
+    <div className="min-h-screen bg-[#0b0c0f] text-white">
       <Navbar />
-      <div className="max-w-5xl mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Owner <span className="text-[#a6ff00]">Dashboard</span></h1>
+      <div className="max-w-[1600px] mx-auto p-6">
+        <h1 className="text-3xl font-bold mb-6">Owner <span className="text-[#f7b731]">Dashboard</span></h1>
 
         <div className="grid grid-cols-3 gap-4 mb-6">
           {[['Total turfs', turfs.length], ['Approved turfs', approved], ['Confirmed bookings', confirmed]].map(([label, value]) => (
-            <div key={label} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4">
+            <div key={label} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4">
               <div className="text-gray-400 text-sm">{label}</div>
-              <div className="text-3xl font-bold text-[#a6ff00]">{value}</div>
+              <div className="text-3xl font-bold text-[#f7b731]">{value}</div>
             </div>
           ))}
         </div>
@@ -115,7 +115,7 @@ export default function OwnerDashboard() {
 
         {tab === 'turfs' && (
           <div className="grid gap-8 lg:grid-cols-2">
-            <form onSubmit={addTurf} className="bg-[#0f150f] border border-[#1d2a1d] rounded-2xl p-6 flex flex-col gap-3">
+            <form onSubmit={addTurf} className="bg-[#15171b] border border-[#2a2d33] rounded-2xl p-6 flex flex-col gap-3">
               <h2 className="text-xl font-bold">Add a new turf</h2>
               <input className={input} placeholder="Turf name" required value={turfForm.name} onChange={(e) => setTurfForm({ ...turfForm, name: e.target.value })} />
               <select className={input} value={turfForm.sport} onChange={(e) => setTurfForm({ ...turfForm, sport: e.target.value })}>
@@ -128,7 +128,7 @@ export default function OwnerDashboard() {
               <input className={input} placeholder="Facilities (e.g. Floodlights, Parking)" value={turfForm.facilities} onChange={(e) => setTurfForm({ ...turfForm, facilities: e.target.value })} />
               <textarea className={input} placeholder="Description" rows={3} value={turfForm.description} onChange={(e) => setTurfForm({ ...turfForm, description: e.target.value })} />
               <input className={input} type="number" placeholder="Price per hour (₹)" required value={turfForm.price_per_hour} onChange={(e) => setTurfForm({ ...turfForm, price_per_hour: e.target.value })} />
-              <button className="p-3 rounded-lg bg-[#a6ff00] text-black font-semibold">Add turf</button>
+              <button className="p-3 rounded-lg bg-[#f7b731] text-black font-semibold">Add turf</button>
               <p className="text-gray-400 text-xs">New turfs are visible to customers only after admin approval.</p>
             </form>
 
@@ -136,7 +136,7 @@ export default function OwnerDashboard() {
               <h2 className="text-xl font-bold">Your turfs</h2>
               {turfs.length === 0 && <p className="text-gray-400">No turfs added yet.</p>}
               {turfs.map((t) => (
-                <div key={t.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4">
+                <div key={t.id} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="font-bold">{t.name}</div>
@@ -146,7 +146,7 @@ export default function OwnerDashboard() {
                       {t.status}
                     </span>
                   </div>
-                  <label className="inline-block mt-3 px-3 py-1 rounded-lg border border-[#a6ff00] text-[#a6ff00] text-sm cursor-pointer">
+                  <label className="inline-block mt-3 px-3 py-1 rounded-lg border border-[#f7b731] text-[#f7b731] text-sm cursor-pointer">
                     Upload photo
                     <input
                       type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
@@ -160,7 +160,7 @@ export default function OwnerDashboard() {
         )}
 
         {tab === 'slots' && (
-          <form onSubmit={generateSlots} className="bg-[#0f150f] border border-[#1d2a1d] rounded-2xl p-6 flex flex-col gap-3 max-w-md">
+          <form onSubmit={generateSlots} className="bg-[#15171b] border border-[#2a2d33] rounded-2xl p-6 flex flex-col gap-3 max-w-md">
             <h2 className="text-xl font-bold">Create hourly slots</h2>
             <select className={input} required value={slotForm.turf_id} onChange={(e) => setSlotForm({ ...slotForm, turf_id: e.target.value })}>
               <option value="">Select turf</option>
@@ -175,7 +175,7 @@ export default function OwnerDashboard() {
                 <input className={`${input} w-full mt-1`} type="number" min="1" max="24" value={slotForm.end_hour} onChange={(e) => setSlotForm({ ...slotForm, end_hour: e.target.value })} />
               </label>
             </div>
-            <button className="p-3 rounded-lg bg-[#a6ff00] text-black font-semibold">Create slots</button>
+            <button className="p-3 rounded-lg bg-[#f7b731] text-black font-semibold">Create slots</button>
             <p className="text-gray-400 text-xs">Example: 6 to 22 creates 16 slots, from 6 AM to 10 PM. The turf price is used for each slot.</p>
           </form>
         )}
@@ -184,14 +184,14 @@ export default function OwnerDashboard() {
           <div className="space-y-3">
             {bookings.length === 0 && <p className="text-gray-400">No bookings yet.</p>}
             {bookings.map((b) => (
-              <div key={b.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div key={b.id} className="bg-[#15171b] border border-[#2a2d33] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-bold">{b.turf_name}</div>
                   <div className="text-gray-400 text-sm">{b.slot_date} · {b.start_time.slice(0, 5)} - {b.end_time.slice(0, 5)}</div>
                   <div className="text-gray-400 text-sm">{b.customer_name} · {b.customer_phone || 'no phone'}</div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[#a6ff00] font-semibold">₹{b.amount}</span>
+                  <span className="text-[#f7b731] font-semibold">₹{b.amount}</span>
                   <span className={b.status === 'confirmed' ? 'text-green-400' : 'text-gray-500'}>{b.status}</span>
                 </div>
               </div>
