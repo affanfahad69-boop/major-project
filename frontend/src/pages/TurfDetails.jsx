@@ -11,6 +11,7 @@ export default function TurfDetails() {
 
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
   const [turf, setTurf] = useState(null);
+  const [images, setImages] = useState([]);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -27,7 +28,9 @@ export default function TurfDetails() {
 
   useEffect(() => {
     api(`/turfs/${id}`).then(setTurf).catch((err) => setError(err.message));
+        api(`/turf-images/${id}`).then(setImages).catch(() => {});
   }, [id]);
+    
 
   useEffect(() => {
     setSelected(null);
@@ -61,7 +64,13 @@ export default function TurfDetails() {
           {turf.address && <p className="text-gray-400 text-sm">{turf.address}</p>}
           {turf.facilities && <p className="mt-3 text-[#a6ff00] text-sm">{turf.facilities}</p>}
           {turf.description && <p className="mt-3 text-gray-300">{turf.description}</p>}
-
+          {images.length > 0 && (
+            <div className="flex gap-3 overflow-x-auto mt-6">
+              {images.map((img) => (
+                <img key={img.id} src={`http://localhost:5000${img.image_path}`} alt={turf.name} className="h-48 rounded-xl object-cover" />
+              ))}
+            </div>
+          )}
           <h2 className="text-xl font-bold mt-8 mb-3">Choose a date</h2>
           <input
             type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)}

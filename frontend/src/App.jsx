@@ -1,22 +1,22 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import Navbar from './components/Navbar';
 
 function App() {
+  const navigate = useNavigate();
+  const [city, setCity] = useState('');
+  const [sport, setSport] = useState('');
+
+  function handleSearch() {
+    const query = new URLSearchParams();
+    if (city) query.set('city', city);
+    if (sport) query.set('sport', sport);
+    navigate(`/turfs?${query.toString()}`);
+  }
+
   return (
     <div className="min-h-screen bg-[#080b08] text-white">
-      <nav className="flex items-center justify-between px-8 py-5 border-b border-white/10">
-        <h1 className="text-2xl font-bold text-lime-400">
-          TURFSPOT<span className="text-white">.</span>
-        </h1>
-
-        <div className="hidden md:flex gap-8 text-gray-300">
-          <a href="#">Home</a>
-          <a href="#">Explore Turfs</a>
-          <a href="#">About</a>
-        </div>
-
-        <button className="bg-lime-400 text-black px-5 py-2 rounded-lg font-semibold">
-          Login
-        </button>
-      </nav>
+      <Navbar />
 
       <main className="max-w-6xl mx-auto px-6 py-24 text-center">
         <p className="text-lime-400 font-semibold tracking-widest mb-5">
@@ -36,16 +36,22 @@ function App() {
           <input
             className="flex-1 bg-transparent p-3 outline-none text-white"
             placeholder="Enter your location"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
           />
 
-          <select className="bg-[#151a15] p-3 rounded-lg text-white">
-            <option>All Sports</option>
+          <select
+            className="bg-[#151a15] p-3 rounded-lg text-white"
+            value={sport}
+            onChange={(e) => setSport(e.target.value)}
+          >
+            <option value="">All Sports</option>
             <option>Football</option>
             <option>Cricket</option>
             <option>Badminton</option>
           </select>
 
-          <button className="bg-lime-400 text-black px-7 py-3 rounded-lg font-bold">
+          <button onClick={handleSearch} className="bg-lime-400 text-black px-7 py-3 rounded-lg font-bold">
             Search Turfs
           </button>
         </div>
@@ -57,25 +63,24 @@ function App() {
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {["Football", "Cricket", "Badminton"].map((sport) => (
-            <div
-              key={sport}
-              className="border border-white/10 bg-white/5 p-8 rounded-2xl hover:border-lime-400 transition"
+          {['Football', 'Cricket', 'Badminton'].map((s) => (
+            <Link
+              key={s}
+              to={`/turfs?sport=${s}`}
+              className="border border-white/10 bg-white/5 p-8 rounded-2xl hover:border-lime-400 transition block"
             >
-              <h4 className="text-2xl font-bold">{sport}</h4>
-              <p className="text-gray-400 mt-2">
-                Find the perfect place to play.
-              </p>
-            </div>
+              <h4 className="text-2xl font-bold">{s}</h4>
+              <p className="text-gray-400 mt-2">Find the perfect place to play.</p>
+            </Link>
           ))}
         </div>
       </section>
 
       <footer className="border-t border-white/10 text-center py-6 text-gray-500">
-        © 2026 TurfSpot. Find. Book. Play.
+        &copy; 2026 TurfSpot. Find. Book. Play.
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

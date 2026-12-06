@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { api } from '../api';
 
 export default function Turfs() {
   const [turfs, setTurfs] = useState([]);
-  const [city, setCity] = useState('');
-  const [sport, setSport] = useState('');
+   const [searchParams] = useSearchParams();
+  const [city, setCity] = useState(searchParams.get('city') || '');
+  const [sport, setSport] = useState(searchParams.get('sport') || '');
   const [error, setError] = useState('');
 
   async function load() {
@@ -48,6 +49,7 @@ export default function Turfs() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {turfs.map((t) => (
             <div key={t.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-2xl p-5">
+                            {t.image && <img src={`http://localhost:5000${t.image}`} alt={t.name} className="w-full h-40 object-cover rounded-xl mb-3" />}
               <span className="text-xs bg-[#a6ff00] text-black font-semibold px-3 py-1 rounded-full">{t.sport}</span>
               <h2 className="text-xl font-bold mt-3">{t.name}</h2>
               <p className="text-gray-400 text-sm mb-4">{t.city}</p>

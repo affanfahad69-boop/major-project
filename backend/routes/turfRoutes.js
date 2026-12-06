@@ -57,9 +57,10 @@ router.put('/:id', verifyToken, allowRoles('owner'), async (req, res) => {
 });
 
 // Public: list approved turfs (optional filters ?city=...&sport=...)
+    
 router.get('/', async (req, res) => {
   try {
-    let sql = "SELECT * FROM turfs WHERE status = 'approved'";
+        let sql = "SELECT t.*, (SELECT image_path FROM turf_images WHERE turf_id = t.id ORDER BY id LIMIT 1) AS image FROM turfs t WHERE t.status = 'approved'";
     const params = [];
     if (req.query.city) {
       sql += ' AND city LIKE ?';

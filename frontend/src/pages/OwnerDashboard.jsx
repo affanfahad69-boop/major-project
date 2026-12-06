@@ -61,6 +61,23 @@ export default function OwnerDashboard() {
     }
   }
 
+  async function uploadPhoto(turfId, file) {
+    if (!file) return;
+    const form = new FormData();
+    form.append('image', file);
+    try {
+      const res = await fetch(`http://localhost:5000/api/turf-images/${turfId}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        body: form,
+      });
+      const data = await res.json();
+      show(res.ok, data.message);
+    } catch (err) {
+      show(false, 'Upload failed');
+    }
+  }
+
   const approved = turfs.filter((t) => t.status === 'approved').length;
   const confirmed = bookings.filter((b) => b.status === 'confirmed').length;
   const tabBtn = (name, label) => (
@@ -119,14 +136,23 @@ export default function OwnerDashboard() {
               <h2 className="text-xl font-bold">Your turfs</h2>
               {turfs.length === 0 && <p className="text-gray-400">No turfs added yet.</p>}
               {turfs.map((t) => (
-                <div key={t.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4 flex items-center justify-between">
-                  <div>
-                    <div className="font-bold">{t.name}</div>
-                    <div className="text-gray-400 text-sm">{t.sport} · {t.city} · ₹{t.price_per_hour}/hr</div>
+                <div key={t.id} className="bg-[#0f150f] border border-[#1d2a1d] rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-bold">{t.name}</div>
+                      <div className="text-gray-400 text-sm">{t.sport} · {t.city} · ₹{t.price_per_hour}/hr</div>
+                    </div>
+                    <span className={t.status === 'approved' ? 'text-green-400' : t.status === 'pending' ? 'text-yellow-300' : 'text-red-300'}>
+                      {t.status}
+                    </span>
                   </div>
-                  <span className={t.status === 'approved' ? 'text-green-400' : t.status === 'pending' ? 'text-yellow-300' : 'text-red-300'}>
-                    {t.status}
-                  </span>
+                  <label className="inline-block mt-3 px-3 py-1 rounded-lg border border-[#a6ff00] text-[#a6ff00] text-sm cursor-pointer">
+                    Upload photo
+                    <input
+                      type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+                      onChange={(e) => { uploadPhoto(t.id, e.target.files[0]); e.target.value = ''; }}
+                    />
+                  </label>
                 </div>
               ))}
             </div>
